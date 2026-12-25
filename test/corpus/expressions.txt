@@ -218,3 +218,52 @@ fn f() void = {
           (identifier)
           (string
             (string_content)))))))
+
+====================
+Digit separators in floating literals
+====================
+fn f() void = {
+	let a = (1_000.5, 1_0e1f32, 0x1_F.8_0p3);
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (let_declaration
+          (identifier)
+          (tuple_literal
+            (float)
+            (float)
+            (float)))))))
+
+====================
+Casts and type tests against null
+====================
+fn f() void = {
+	let a = p is null;
+	let b = p as null;
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (let_declaration
+          (identifier)
+          (cast_expression
+            (identifier)
+            (null)))
+        (let_declaration
+          (identifier)
+          (cast_expression
+            (identifier)
+            (null)))))))

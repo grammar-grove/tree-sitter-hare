@@ -97,6 +97,13 @@
   "@threadlocal"
 ] @attribute
 
+(annotation
+  "#[" @attribute
+  "]" @attribute)
+
+(annotation
+  (identifier) @attribute)
+
 ; Labels
 
 ((label) @label

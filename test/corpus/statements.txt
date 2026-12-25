@@ -290,3 +290,63 @@ fn setup() void = {
             (call_expression
               (identifier)
               (identifier))))))))
+
+====================
+Static builtins as expressions
+====================
+fn f() void = {
+	if (c) static append(xs, x)!;
+	static append(xs, x)!;
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (expression_statement
+          (if_statement
+            (identifier)
+            (error_assertion_expression
+              (static_operation
+                (call_expression
+                  (identifier)
+                  (identifier)
+                  (identifier))))))
+        (static_operation
+          (error_assertion_expression
+            (call_expression
+              (identifier)
+              (identifier)
+              (identifier))))))))
+
+====================
+Definitions in a for header
+====================
+fn f() void = {
+	for (def STEP = 2; i < n; i += STEP) void;
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (expression_statement
+          (for_statement
+            (let_expression
+              (identifier)
+              (number))
+            (binary_expression
+              (identifier)
+              (identifier))
+            (update_expression
+              (identifier)
+              (identifier))
+            (void)))))))

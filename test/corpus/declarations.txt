@@ -162,3 +162,27 @@ export fn sum(values: []int, scale: int = 1) int = 0;
         (error_type
           (builtin_type)))
       (string))))
+
+====================
+Annotations are skipped as extras
+====================
+#[simple]
+#[build::note(a, b[c{d}], "]", ')')]
+fn f() void;
+
+---
+
+(module
+  (annotation
+    (identifier))
+  (annotation
+    (scoped_type_identifier
+      (identifier)
+      (identifier))
+    (string
+      (string_content))
+    (rune))
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type))))

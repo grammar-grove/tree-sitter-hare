@@ -110,6 +110,10 @@
         "named": true
       },
       {
+        "type": "static_operation",
+        "named": true
+      },
+      {
         "type": "switch_expression",
         "named": true
       },
@@ -319,6 +323,38 @@
       "types": [
         {
           "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "annotation",
+    "named": true,
+    "extra": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "raw_string",
+          "named": true
+        },
+        {
+          "type": "rune",
+          "named": true
+        },
+        {
+          "type": "scoped_type_identifier",
+          "named": true
+        },
+        {
+          "type": "string",
           "named": true
         }
       ]
@@ -603,6 +639,10 @@
             "named": true
           },
           {
+            "type": "null",
+            "named": true
+          },
+          {
             "type": "type",
             "named": true
           }
@@ -619,6 +659,10 @@
           {
             "type": "is",
             "named": false
+          },
+          {
+            "type": "null",
+            "named": true
           },
           {
             "type": "type",
@@ -1991,6 +2035,10 @@
   },
   {
     "type": "\"",
+    "named": false
+  },
+  {
+    "type": "#[",
     "named": false
   },
   {

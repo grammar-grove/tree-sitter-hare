@@ -55,7 +55,7 @@ const BUILTIN_TYPES = [
 module.exports = grammar({
   name: "hare",
 
-  extras: ($) => [$.comment, /\s/],
+  extras: ($) => [$.comment, $.annotation, /\s/],
 
   supertypes: ($) => [$.declaration, $.expression, $.literal, $.statement, $.type],
 
@@ -66,6 +66,8 @@ module.exports = grammar({
     [$._name, $.scoped_type_identifier],
     // `@symbol(...)` may precede a global or a function.
     [$.function_attribute, $.global_declaration],
+    // `static f();` as a statement of its own, or as an expression statement.
+    [$._static_expression, $.expression],
   ],
 
   rules: {
@@ -276,6 +278,9 @@ module.exports = grammar({
 
     static_operation: ($) => seq("static", $.expression, ";"),
 
+    // `static append(..)!` and the like where an expression is expected.
+    _static_expression: ($) => prec.dynamic(-1, seq("static", $.call_expression)),
+
     let_declaration: ($) =>
       seq(
         optional("static"),
@@ -317,6 +322,7 @@ module.exports = grammar({
         alias($._break_expression, $.break_statement),
         alias($._continue_expression, $.continue_statement),
         alias($._yield_expression, $.yield_statement),
+        alias($._static_expression, $.static_operation),
         $.switch_expression,
         $.match_expression,
         $.block,
@@ -391,8 +397,8 @@ module.exports = grammar({
         PREC.CAST,
         choice(
           field("type_cast", seq($.expression, ":", $.type)),
-          field("as_cast", seq($.expression, "as", $.type)),
-          field("is_cast", seq($.expression, "is", $.type)),
+          field("as_cast", seq($.expression, "as", choice($.type, $.null))),
+          field("is_cast", seq($.expression, "is", choice($.type, $.null))),
         ),
       ),
 
@@ -423,7 +429,7 @@ module.exports = grammar({
 
     let_expression: ($) =>
       seq(
-        choice("let", "const"),
+        choice("let", "const", "def"),
         commaSepTrailing1(
           seq(choice($.identifier, $.tuple_literal), optional(seq(":", $.type)), optional(seq("=", $.expression))),
         ),
@@ -499,15 +505,20 @@ module.exports = grammar({
     _integer_suffix: (_) =>
       token.immediate(choice("i", "u", "z", "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64")),
 
-    float: (_) =>
-      token(
+    float: (_) => {
+      const decimal = /[0-9]+(_[0-9]+)*/;
+      const hex = /[0-9a-fA-F]+(_[0-9a-fA-F]+)*/;
+      const exponent = /[eE][+-]?[0-9]+/;
+      const suffix = choice("f32", "f64");
+      return token(
         choice(
-          /[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?(f32|f64)?/,
-          /[0-9]+([eE][+-]?[0-9]+)?(f32|f64)/,
-          /[0-9]+[eE]-[0-9]+/,
-          /0x[0-9a-fA-F]+(\.[0-9a-fA-F]+)?[pP][+-]?[0-9]+(f32|f64)?/,
+          seq(decimal, ".", decimal, optional(exponent), optional(suffix)),
+          seq(decimal, optional(exponent), suffix),
+          seq(decimal, /[eE]-[0-9]+/),
+          seq("0x", hex, optional(seq(".", hex)), /[pP][+-]?[0-9]+/, optional(suffix)),
         ),
-      ),
+      );
+    },
 
     string: ($) => seq('"', repeat(choice($.string_content, $.escape_sequence)), token.immediate('"')),
 
@@ -543,6 +554,21 @@ module.exports = grammar({
     identifier: (_) => /[a-zA-Z_][a-zA-Z0-9_]*/,
 
     comment: (_) => token(seq("//", /[^\n]*/)),
+
+    // `#[name(..)]`, whose arguments are any tokens with balanced brackets.
+    annotation: ($) => seq("#[", $._name, optional(seq("(", repeat($._annotation_token), ")")), "]"),
+
+    _annotation_token: ($) =>
+      choice(
+        seq("(", repeat($._annotation_token), ")"),
+        seq("[", repeat($._annotation_token), "]"),
+        seq("{", repeat($._annotation_token), "}"),
+        $.string,
+        $.raw_string,
+        $.rune,
+        /[^()\[\]{}"'`\s\/]+/,
+        "/",
+      ),
   },
 });
 
