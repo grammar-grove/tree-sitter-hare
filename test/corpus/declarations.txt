@@ -1,0 +1,164 @@
+====================
+Use statements
+====================
+use fmt;
+use encoding::utf8;
+use io = stream::io;
+use strings::{concat, join = joinall,};
+use types::*;
+
+---
+
+(module
+  (imports
+    (use_statement
+      (identifier))
+    (use_statement
+      (scoped_type_identifier
+        (identifier)
+        (identifier)))
+    (use_statement
+      (identifier)
+      (scoped_type_identifier
+        (identifier)
+        (identifier)))
+    (use_statement
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier))
+    (use_statement
+      (identifier))))
+
+====================
+Globals with attributes and several bindings
+====================
+export @symbol("app.count") let count: int = 0, total = 1z,;
+@threadlocal let scratch: [64]u8 = [0...];
+
+---
+
+(module
+  (declarations
+    (global_declaration
+      (declaration_attribute
+        (string
+          (string_content)))
+      (global_binding
+        (identifier)
+        (builtin_type)
+        (number))
+      (global_binding
+        (identifier)
+        (number
+          (integer_suffix))))
+    (global_declaration
+      (global_binding
+        (identifier)
+        (slice_type
+          (number)
+          (builtin_type))
+        (array_literal
+          (number))))))
+
+====================
+Constants and type aliases
+====================
+def LIMIT = 4_096;
+export def MASK: u32 = 0b1111_0000, SHIFT: u8 = 4;
+type point = struct { x: int, y: int }, id = u64;
+type color = enum u8 { RED = 1, GREEN, };
+type payload = union { raw: [8]u8, wide: u64 };
+
+---
+
+(module
+  (declarations
+    (constant_declaration
+      (identifier)
+      (number))
+    (constant_declaration
+      (identifier)
+      (builtin_type)
+      (number)
+      (identifier)
+      (builtin_type)
+      (number))
+    (type_declaration
+      (identifier)
+      (struct_type
+        (field
+          (identifier)
+          (builtin_type))
+        (field
+          (identifier)
+          (builtin_type)))
+      (identifier)
+      (builtin_type))
+    (type_declaration
+      (identifier)
+      (enum_type
+        (builtin_type)
+        (enum_field
+          (identifier)
+          (number))
+        (enum_field
+          (identifier))))
+    (type_declaration
+      (identifier)
+      (union_type
+        (field
+          (identifier)
+          (slice_type
+            (number)
+            (builtin_type)))
+        (field
+          (identifier)
+          (builtin_type))))))
+
+====================
+Functions and parameters
+====================
+export fn sum(values: []int, scale: int = 1) int = 0;
+@symbol("sys_log") fn log(fmt: *const u8, ...) void;
+@test fn join_all(parts: str...) (str | !nomem) = "";
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (parameter
+        (identifier)
+        (array_type
+          (builtin_type)))
+      (parameter
+        (identifier)
+        (builtin_type)
+        (number))
+      (builtin_type)
+      (number))
+    (function_declaration
+      (function_attribute
+        (declaration_attribute
+          (string
+            (string_content))))
+      (identifier)
+      (parameter
+        (identifier)
+        (pointer_type
+          (const_type
+            (builtin_type))))
+      (builtin_type))
+    (function_declaration
+      (function_attribute)
+      (identifier)
+      (parameter
+        (identifier)
+        (builtin_type))
+      (tagged_union_type
+        (builtin_type)
+        (error_type
+          (builtin_type)))
+      (string))))

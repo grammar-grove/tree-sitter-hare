@@ -1,0 +1,292 @@
+====================
+For-each loops
+====================
+fn walk() void = {
+	for (let item .. items) use_item(item);
+	for (let slot &.. slots) *slot = 0;
+	for (const word => next_word(&it)) void;
+	for :outer (let (key, value): (str, int) .. pairs) continue :outer;
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (expression_statement
+          (for_statement
+            (for_each_clause
+              (identifier)
+              (identifier))
+            (call_expression
+              (identifier)
+              (identifier))))
+        (expression_statement
+          (for_statement
+            (for_each_clause
+              (identifier)
+              (identifier))
+            (assignment_expression
+              (unary_expression
+                (identifier))
+              (number))))
+        (expression_statement
+          (for_statement
+            (for_each_clause
+              (identifier)
+              (call_expression
+                (identifier)
+                (unary_expression
+                  (identifier))))
+            (void)))
+        (expression_statement
+          (for_statement
+            (label
+              (identifier))
+            (for_each_clause
+              (tuple_literal
+                (identifier)
+                (identifier))
+              (tuple_type
+                (builtin_type)
+                (builtin_type))
+              (identifier))
+            (continue_statement
+              (label
+                (identifier)))))))))
+
+====================
+Counting loops with else and break values
+====================
+fn find() bool = {
+	let found = for (let i = 0z; i < len(xs); i += 1) {
+		if (xs[i] == wanted) break true;
+	} else false;
+	for (running) step();
+	return found;
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (let_declaration
+          (identifier)
+          (for_statement
+            (let_expression
+              (identifier)
+              (number
+                (integer_suffix)))
+            (binary_expression
+              (identifier)
+              (call_expression
+                (identifier)
+                (identifier)))
+            (update_expression
+              (identifier)
+              (number))
+            (block
+              (expression_statement
+                (if_statement
+                  (binary_expression
+                    (index_expression
+                      (identifier)
+                      (identifier))
+                    (identifier))
+                  (break_statement
+                    (boolean)))))
+            (else_statement
+              (boolean))))
+        (expression_statement
+          (for_statement
+            (identifier)
+            (call_expression
+              (identifier))))
+        (expression_statement
+          (return_statement
+            (identifier)))))))
+
+====================
+Bindings in conditions
+====================
+fn open() void = {
+	if (let name: str = lookup("HOME")) :done {
+		yield :done, name;
+	} else continue;
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (expression_statement
+          (if_statement
+            (let_expression
+              (identifier)
+              (builtin_type)
+              (call_expression
+                (identifier)
+                (string
+                  (string_content))))
+            (block
+              (label
+                (identifier))
+              (yield_statement
+                (label
+                  (identifier))
+                (identifier)))
+            (else_statement
+              (continue_statement))))))))
+
+====================
+Match cases
+====================
+fn read(value: result) void = {
+	match (value) {
+	case let n: size => total += n;
+	case io::EOF => break;
+	case null => void;
+	case *u8 => return;
+	case (int | str) => yield;
+	};
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (parameter
+        (identifier)
+        (identifier))
+      (builtin_type)
+      (block
+        (expression_statement
+          (match_expression
+            (identifier)
+            (case
+              (let_expression
+                (identifier)
+                (builtin_type))
+              (expression_statement
+                (update_expression
+                  (identifier)
+                  (identifier))))
+            (case
+              (scoped_type_identifier
+                (identifier)
+                (identifier))
+              (break_statement))
+            (case
+              (null)
+              (expression_statement
+                (void)))
+            (case
+              (pointer_type
+                (builtin_type))
+              (expression_statement
+                (return_statement)))
+            (case
+              (tagged_union_type
+                (builtin_type)
+                (builtin_type))
+              (yield_statement))))))))
+
+====================
+Switch cases
+====================
+fn kind(c: rune) int = {
+	return switch :pick (c) {
+	case 'a', 'e' => yield 1;
+	case => yield :pick, 0;
+	};
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (parameter
+        (identifier)
+        (builtin_type))
+      (builtin_type)
+      (block
+        (expression_statement
+          (return_statement
+            (switch_expression
+              (label
+                (identifier))
+              (identifier)
+              (case
+                (rune)
+                (rune)
+                (yield_statement
+                  (number)))
+              (case
+                (yield_statement
+                  (label
+                    (identifier))
+                  (number))))))))))
+
+====================
+Local definitions, defer and static
+====================
+fn setup() void = {
+	def SIZE: size = 16;
+	type pair = (int, int);
+	static let buffer: [SIZE]u8 = [0...];
+	static assert(SIZE > 0);
+	defer free(data);
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (definition_statement
+          (constant_declaration
+            (identifier)
+            (builtin_type)
+            (number)))
+        (definition_statement
+          (type_declaration
+            (identifier)
+            (tuple_type
+              (builtin_type)
+              (builtin_type))))
+        (let_declaration
+          (identifier)
+          (slice_type
+            (identifier)
+            (builtin_type))
+          (array_literal
+            (number)))
+        (static_operation
+          (call_expression
+            (identifier)
+            (binary_expression
+              (identifier)
+              (number))))
+        (defer_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (identifier))))))))

@@ -1,0 +1,220 @@
+====================
+Operator precedence
+====================
+fn f() void = {
+	x = a || b ^^ c && d;
+	y = -n: int + 1 << 2;
+	z = p as *u8: uintptr == q is null_t;
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (expression_statement
+          (assignment_expression
+            (identifier)
+            (binary_expression
+              (identifier)
+              (binary_expression
+                (identifier)
+                (binary_expression
+                  (identifier)
+                  (identifier))))))
+        (expression_statement
+          (assignment_expression
+            (identifier)
+            (binary_expression
+              (binary_expression
+                (cast_expression
+                  (unary_expression
+                    (identifier))
+                  (builtin_type))
+                (number))
+              (number))))
+        (expression_statement
+          (assignment_expression
+            (identifier)
+            (binary_expression
+              (cast_expression
+                (cast_expression
+                  (identifier)
+                  (pointer_type
+                    (builtin_type)))
+                (builtin_type))
+              (cast_expression
+                (identifier)
+                (identifier)))))))))
+
+====================
+Literals
+====================
+fn f() void = {
+	let a = (0x1f_ffu32, 0o17, 1e9, 2.5e-3f64, 0x1.8p3, 10z);
+	let b = ("joined " "text", `raw\n`, '\x41', '\'', '"');
+	let c = [true, false, void, done, nomem, null, @undefined...];
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (let_declaration
+          (identifier)
+          (tuple_literal
+            (number
+              (integer_suffix))
+            (number)
+            (number)
+            (float)
+            (float)
+            (number
+              (integer_suffix))))
+        (let_declaration
+          (identifier)
+          (tuple_literal
+            (concatenated_string
+              (string
+                (string_content))
+              (string
+                (string_content)))
+            (raw_string
+              (raw_string_content))
+            (rune
+              (escape_sequence))
+            (rune
+              (escape_sequence))
+            (rune)))
+        (let_declaration
+          (identifier)
+          (array_literal
+            (boolean)
+            (boolean)
+            (void)
+            (done)
+            (nomem)
+            (null)
+            (undefined)))))))
+
+====================
+Struct literals and postfix operators
+====================
+fn f() void = {
+	let p = point { x = 1, y: int = 2, ... };
+	let q = sys::sigact { @undefined... };
+	let r = struct { next: *node = null };
+	let s = lookup(table, key...)?.field.0[1..]!;
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (let_declaration
+          (identifier)
+          (struct_literal
+            (identifier)
+            (field_assignment
+              (identifier)
+              (number))
+            (field_assignment
+              (identifier)
+              (builtin_type)
+              (number))))
+        (let_declaration
+          (identifier)
+          (struct_literal
+            (scoped_type_identifier
+              (identifier)
+              (identifier))
+            (undefined)))
+        (let_declaration
+          (identifier)
+          (struct_literal
+            (field_assignment
+              (identifier)
+              (pointer_type
+                (identifier))
+              (null))))
+        (let_declaration
+          (identifier)
+          (error_assertion_expression
+            (range_expression
+              (member_expression
+                (member_expression
+                  (try_expression
+                    (call_expression
+                      (identifier)
+                      (identifier)
+                      (variadic_argument
+                        (identifier))))
+                  (identifier))
+                (number))
+              (number))))))))
+
+====================
+Builtins taking types
+====================
+fn f() void = {
+	let n = size(point) + align([4]u8);
+	let v = vaarg(ap, *const u8);
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (let_declaration
+          (identifier)
+          (binary_expression
+            (size_expression
+              (identifier))
+            (align_expression
+              (slice_type
+                (number)
+                (builtin_type)))))
+        (let_declaration
+          (identifier)
+          (vaarg_expression
+            (identifier)
+            (pointer_type
+              (const_type
+                (builtin_type)))))))))
+
+====================
+Comments end at the line
+====================
+fn f() void = {
+	// a path ending in a backslash: C:\
+	let s = "// not a comment";
+};
+
+---
+
+(module
+  (declarations
+    (function_declaration
+      (identifier)
+      (builtin_type)
+      (block
+        (comment)
+        (let_declaration
+          (identifier)
+          (string
+            (string_content)))))))
