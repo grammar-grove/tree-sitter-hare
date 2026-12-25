@@ -14,7 +14,7 @@
     }
   ],
   "metadata": {
-    "version": "1.2.0",
+    "version": "0.1.0",
     "license": "MIT",
     "description": "Hare grammar for tree-sitter",
     "authors": [
