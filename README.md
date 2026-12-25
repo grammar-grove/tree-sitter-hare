@@ -21,8 +21,6 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 - A plain name after `case` is a `type` position in `match` and a value in `switch`; both are shown as an `identifier` or
   `scoped_type_identifier`, because telling a type from a constant needs name resolution.
-- `match` bindings take a name, not a tuple: `case let t: (int, str)` parses, `case let (a, b)` does not, since it cannot
-  be told apart from a `const` tuple type.
 
 ## Develop
 
